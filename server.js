@@ -68,6 +68,14 @@ app.post("/login", (req, res) => {
         const user = result[0];
 
         if (password === user.password) {
+            // Update last_login timestamp
+            const updateSql = "UPDATE users SET last_login = NOW() WHERE id = ?";
+            db.query(updateSql, [user.id], (err3) => {
+                if (err3) {
+                    console.log("Error updating last_login:", err3.message);
+                }
+            });
+
             return res.json({
                 success: true,
                 user: {
@@ -81,6 +89,48 @@ app.post("/login", (req, res) => {
         } else {
             return res.json({ success: false, message: "Incorrect password" });
         }
+    });
+});
+
+// 📝 SIGNUP API
+app.post("/signup", (req, res) => {
+    const { firstname, lastname, username, password } = req.body;
+
+    if (!firstname || !lastname || !username || !password) {
+        return res.json({ success: false, message: "All fields are required" });
+    }
+
+    // Check if username already exists
+    const checkSql = "SELECT id FROM users WHERE username = ?";
+    db.query(checkSql, [username], (err, result) => {
+        if (err) {
+            return res.json({ success: false, message: "Database error" });
+        }
+
+        if (result.length > 0) {
+            return res.json({ success: false, message: "Username already taken" });
+        }
+
+        // Insert new user
+        const insertSql = "INSERT INTO users (firstname, lastname, username, password) VALUES (?, ?, ?, ?)";
+        db.query(insertSql, [firstname, lastname, username, password], (err2, result2) => {
+            if (err2) {
+                console.log("Signup error:", err2.message);
+                return res.json({ success: false, message: "Database error" });
+            }
+
+            return res.json({
+                success: true,
+                message: "Account created successfully",
+                user: {
+                    id: result2.insertId,
+                    firstname: firstname,
+                    lastname: lastname,
+                    username: username,
+                    image: "PROFILE.png"
+                }
+            });
+        });
     });
 });
 
@@ -566,6 +616,7 @@ app.get("/search", (req, res) => {
         });
     });
 });
+
 
 // 🚀 START SERVER
 app.listen(3000, () => {

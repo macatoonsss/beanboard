@@ -259,7 +259,7 @@
                         <div id="hashtagPickerList" style="color:#585858; font-weight:700px; margin-top:-8px;max-height:250px; overflow-y:auto;"></div>
                     </div>
                 </div>
-
+          
                 <div class="fyp">
                     <div class="post">
                         <div class="post-header">
@@ -1055,98 +1055,160 @@
             }
         });
 
-        // View user profile - show their posts
-        async function viewProfile(userId) {
-            const res = await fetch(`http://localhost:3000/posts/user/${userId}`);
-            const data = await res.json();
-            
-            if (!data.success) {
-                alert("Could not load user profile");
-                return;
-            }
+// View user profile - show their posts
+async function viewProfile(userId) {
 
-            // Switch to FYP tab
-            switchTab(0);
-            
-            const container = document.querySelector(".fyp");
-            const currentUser = JSON.parse(localStorage.getItem("user"));
-            
-            // Get comments for these posts
-            const commentRes = await fetch("http://localhost:3000/comments");
-            const commentData = await commentRes.json();
-            const comments = commentData.comments || [];
+    const userRes = await fetch(`http://localhost:3000/profile/${userId}`);
+    const userData = await userRes.json();
 
-            // Get current user profile for comment input
-            let loggedInUser = currentUser;
-            if (currentUser) {
-                const profileRes = await fetch(`http://localhost:3000/profile/${currentUser.id}`);
-                const profileData = await profileRes.json();
-                if (profileData.success) {
-                    loggedInUser = profileData.user;
-                }
-            }
+    if (!userData.success) {
+        alert("Could not load user profile");
+        return;
+    }
 
-            let html = "";
-            if (data.posts.length === 0) {
-                html = '<p style="color:gray; text-align:center; padding:20px;">No posts yet</p>';
-            } else {
-                data.posts.forEach(post => {
-                    const postComments = comments.filter(c => c.post == post.id);
-                    let commentsHTML = "";
-                    postComments.forEach(c => {
-                        const commentImg = c.user_image ? `http://localhost:3000/Images/${c.user_image}` : `http://localhost:3000/Images/PROFILE.png`;
-                        commentsHTML += `
-                        <div class="comment-item">
-                            <img src="${commentImg}" class="comment-profile">
-                            <div class="comment-texttext">
-                                <span style="font-weight:600;">${c.firstname} ${c.lastname}</span>
-                                <div style="font-size:14px; margin-top:-6px;">${c.comment}</div>
-                            </div>
-                        </div>`;
-                    });
+    const u = userData.user;
 
-                    const postImg = post.post_image ? `http://localhost:3000/Images/${post.post_image}` : "";
-                    const userImg = loggedInUser?.image ? `http://localhost:3000/Images/${loggedInUser.image}` : `http://localhost:3000/Images/PROFILE.png`;
+    const res = await fetch(`http://localhost:3000/posts/user/${userId}`);
+    const data = await res.json();
 
-                    html += `
-                    <div class="post">
-                        <div class="post-header">
-                            <img src="http://localhost:3000/Images/${post.user_image || 'PROFILE.png'}" class="post-profile">
-                            <div class="user-info">
-                                <span class="name">${post.firstname} ${post.lastname}</span>
-                                <span class="username">@${post.username}</span>
-                            </div>
+    if (!data.success) {
+        alert("Could not load posts");
+        return;
+    }
+
+    switchTab(0);
+
+    const container = document.querySelector(".fyp");
+
+    const commentRes = await fetch("http://localhost:3000/comments");
+    const commentData = await commentRes.json();
+    const comments = commentData.comments || [];
+
+    let html = "";
+
+    // =========================
+    // HASHTAG CONVERTER
+    // =========================
+    function convertHashtags(text) {
+        if (!text) return "";
+        return text.replace(/#(\w+)/g,
+            `<span style="color:#b1afaf; font-weight:bold; cursor:pointer;">#$1</span>`
+        );
+    }
+
+    // =========================
+    // PROFILE HEADER
+    // =========================
+    const img = u.image
+        ? `http://localhost:3000/Images/${u.image}`
+        : `http://localhost:3000/Images/PROFILE.png`;
+
+    html += `
+    <div style="
+        margin-top: 20px;
+        padding: 10px 15px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(10px);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    ">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${img}" style="width:45px;height:45px;border-radius:50%;object-fit:cover;">
+            <p style="margin:0; color:#fff; font-weight:bold;">
+                ${u.firstname} ${u.lastname}
+            </p>
+        </div>
+
+        <button onclick="followUser(${u.id})"
+            style="padding:6px 12px; border:none; border-radius:10px; cursor:pointer; background:#D2A679; color:#000; font-weight:600;">
+            Follow
+        </button>
+    </div>
+    `;
+
+    // =========================
+    // POSTS
+    // =========================
+    if (data.posts.length === 0) {
+        html += '<p style="color:gray; text-align:center; padding:20px;">No posts yet</p>';
+    } else {
+        data.posts.forEach(post => {
+
+            const postComments = comments.filter(c => c.post == post.id);
+            let commentsHTML = "";
+
+            postComments.forEach(c => {
+
+                const commentImg = c.user_image
+                    ? `http://localhost:3000/Images/${c.user_image}`
+                    : `http://localhost:3000/Images/PROFILE.png`;
+
+                commentsHTML += `
+                <div class="comment-item" style="display:flex; gap:8px; margin-top:10px; align-items:flex-start;">
+
+                    <img src="${commentImg}" 
+                        style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+
+                    <div class="comment-texttext">
+                        <span style="font-weight:600;">
+                            ${c.firstname} ${c.lastname}
+                        </span>
+
+                        <div style="font-size:14px; margin-top:-6px;">
+                            ${convertHashtags(c.comment)}
                         </div>
-                        <h5 class="caption">${post.caption || ""}</h5>
-                        ${postImg ? `<img src="${postImg}" class="post-image">` : ""}
-                        <div class="post-buttons" style="display:flex; align-items:center; gap:20px;">
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <i class="fa-regular fa-heart"></i>
-                                <span>${(post.likes && post.likes > 0) ? ` ${post.likes}` : ""} Likes</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <i class="fa-regular fa-comment"></i>
-                                <span>${postComments.length > 0 ? ` ${postComments.length}` : ""} Comments</span>
-                            </div>
-                        </div>
-                        <div class="comment-list">${commentsHTML}</div>
-                        <div style="display:flex; align-items:flex-start; gap:8px; margin-top:13px;">
-                            <img src="${userImg}" class="post-profile" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
-                            <div class="comment-add" style="margin-top:-2px; background: rgba(255,255,255,0.15); border-radius: 15px; padding: 8px 12px; backdrop-filter: blur(8px); display: flex; width: 100%;">
-                                <form onsubmit="addComment(event, ${post.id})" style="display:flex; width:100%; align-items:center; gap:10px;">
-                                    <textarea name="comment" class="comment-input" placeholder="Add a comment.." required style="flex:1; border:none; outline:none; resize:none; background:transparent;"></textarea>
-                                    <button type="submit" class="comment-btn" style="background: transparent; border: none; border-radius: 10px; padding: 6px 10px; cursor: pointer; display: flex;">
-                                        <i class="fa-solid fa-paper-plane" style="color:white;"></i>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>`;
-                });
-            }
+                    </div>
 
-            container.innerHTML = html;
-        }
+                </div>
+                `;
+            });
+
+            const postImg = post.post_image
+                ? `http://localhost:3000/Images/${post.post_image}`
+                : "";
+
+            html += `
+            <div class="post">
+
+                <div class="post-header">
+                    <img src="http://localhost:3000/Images/${post.user_image || 'PROFILE.png'}" class="post-profile">
+
+                    <div class="user-info">
+                        <span class="name">${post.firstname} ${post.lastname}</span>
+                        <span class="username">@${post.username}</span>
+                    </div>
+                </div>
+
+                <h5 class="caption">
+                    ${convertHashtags(post.caption)}
+                </h5>
+
+                ${postImg ? `<img src="${postImg}" class="post-image">` : ""}
+
+                <div class="post-buttons" style="display:flex; align-items:center; gap:20px;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <i class="fa-regular fa-heart"></i>
+                        <span>${(post.likes && post.likes > 0) ? ` ${post.likes}` : ""} Likes</span>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <i class="fa-regular fa-comment"></i>
+                        <span>${postComments.length} Comments</span>
+                    </div>
+                </div>
+
+                <div class="comment-list">
+                    ${commentsHTML}
+                </div>
+
+            </div>`;
+        });
+    }
+
+    container.innerHTML = html;
+}
     </script>
 
     --ADDCOMMENT function--
