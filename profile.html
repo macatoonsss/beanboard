@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+    <script src="https://kit.fontawesome.com/f1f723bf20.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <title>BeanBoard</title>
+
+    <link rel="icon" type="image/x-icon" href="Images/LOGO.png">
+    <link rel="stylesheet" href="dashboard_style.css">
+
+    <style>
+        #searchInput,
+#searchInput:focus,
+#searchInput:active {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Remove any parent highlight */
+.search-box:focus-within {
+    outline: none !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+/* Kill Chrome autofill (this is often the “green” culprit) */
+#searchInput:-webkit-autofill,
+#searchInput:-webkit-autofill:hover,
+#searchInput:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    -webkit-text-fill-color: white !important;
+    transition: background-color 9999s ease-in-out 0s;
+}
+        #searchResults::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #searchResults::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #searchResults::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 10px;
+        }
+
+        #searchResults::-webkit-scrollbar-thumb:hover {
+            background: #888;
+        }
+        #hashtagPickerList::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #hashtagPickerList::-webkit-scrollbar-thumb {
+            background: #D2A679;
+            border-radius: 10px;
+        }
+
+        #hashtagPickerList::-webkit-scrollbar-thumb:hover {
+            background: #b88c5c;
+        }
+        #hashtagSearch {
+            outline: none;
+        }
+
+        #hashtagSearch:focus {
+            outline: none;
+            box-shadow: none;
+            border: none;
+        }
+        /* Scrollbar width */
+        #hashtagSuggestions::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        /* Track (background) */
+        #hashtagSuggestions::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        /* Thumb (the draggable part) */
+        #hashtagSuggestions::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        /* Hover effect */
+        #hashtagSuggestions::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <div class="navbar-fixed hide-on-large-only">
+        <nav>
+            <div class="container nav-wrapper">
+                <a href="#" data-target="mobile-demo" class="sidenav-trigger" style="position: absolute; left: -20px;">
+                    <i class="fa fa-bars"></i>
+                </a>
+                <a href="#!" class="nav-logo" style="display: flex; align-items: center; height: 55px;"> 
+                    <img src="Images/LOGO.png" alt="Logo" class="hide-on-large-only center" style="height: 55px;">
+                    <span class="hide-on-med-and-down navbar-kimi">KIMI</span>
+                </a>
+                <ul id="nav-mobile" class="right hide-on-med-and-down">
+                        <li class="tab">
+                            <a href="#shop" class="nav-link active"><b>Shop</b></a>
+                        </li>
+                        <li class="tab"><a href="#offers" class="nav-link"><b>Offers</b></a></li>
+                        <li class="tab"><a href="#learn" class="nav-link"><b>Learn</b></a></li>
+                        <li class="tab"><a href="#our-cafe" class="nav-link"><b>About Us</b></a></li>
+                    </ul>
+            </div>
+        </nav>
+    </div>
+
+    <ul class="sidenav" id="mobile-demo">
+        <div class="avc">
+            <div class="container">
+                <div class="brand">
+                    <img src="Images/LOGO.png"><span class="navbar-kimi">BeanBoard</span>
+                </div>
+            </div>
+        </div>
+        <li class="tab" style="margin-top: -18px !important;">
+            <a href="" class="nav-link">
+                <i class="fa-solid fa-house nav-icon"></i>
+                <span>Home</span>
+            </a>
+        </li>
+        <li class="tab">
+            <a href="" class="nav-link">
+                <i class="fa-solid fa-circle-user nav-icon"></i>
+                <span>My Profile</span>     
+            </a>
+        </li>
+        <li class="tab">
+            <a href="" class="nav-link">
+                <i class="fa-solid fa-user-gear nav-icon"></i>
+                <span>Account Settings</span>
+            </a>
+        </li>
+        <li class="tab">
+            <a href="" class="nav-link">
+                <i class="fa-solid fa-circle-info nav-icon"></i>
+                <span>Notifications</span>
+            </a>
+        </li> 
+        
+        <div class="profilelogout" style="border-radius:20px; background:rgba(255,255,255,0.1); padding:10px;">
+            <a href="#" onclick="logout()" style="color: inherit; text-decoration: none;">
+                LOGOUT
+                <i class="fa-solid fa-right-from-bracket logout-icon"></i>
+            </a>
+        </div>
+    </ul>
+
+    <main>
+        <div class="sidebar">
+            <div class="brand">
+                <img src="Images/LOGO.png">
+                <span class="navbar-kimi hide-on-med-and-down">BeanBoard</span>
+            </div>
+            <div class="menuu">
+                <div class="profile">
+                    <div class="profile-top">
+                        <img src="Images/PROFILE.png" alt="avatar" class="avatar" />
+
+                        <div class="profile-stats">
+                            <div class="stat">
+                                <span class="stat-number"></span>
+                                <span class="stat-label">Posts</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number"></span>
+                                <span class="stat-label">Followers</span>
+                            </div>
+                            <div class="stat" style="margin-left: 10px;">
+                                <span class="stat-number"></span>
+                                <span class="stat-label">Following</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                        
+                        <div class="info">
+                            <span class="profname"></span>
+                            <span class="profusername">@</span>
+                        </div>
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </div>
+                </div>
+
+                <div class="profilelogout" style="border-radius:20px; background:rgba(255,255,255,0.1); padding:10px;">
+                    <a href="#" onclick="logout()" style="color: inherit; text-decoration: none;">
+                        LOGOUT
+                        <i class="fa-solid fa-right-from-bracket logout-icon"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEED -->
+        <div class="feed">
+            <div class="feed-tabs">
+                <div class="tabs-header">
+                    <div class="tab active" onclick="switchTab(0)">For You</div>
+                    <div class="tab" onclick="switchTab(1)">Following</div>
+                    <div class="slider"></div>
+                </div>
+            </div>
+
+            <div class="feed-content">
+                <form id="postForm" method="POST" enctype="multipart/form-data">
+                    <div class="post-box hide-on-med-and-down">
+                        <div class="post-avatar-container">
+                            <img src="Images/PROFILE.png" id="postAvatar" class="post-avatar" alt="Profile">
+                        </div>
+                        <div class="post-input-area">
+                            <textarea name="caption" id="captionInput" placeholder="What's on your mind?" rows="1"></textarea>
+                            
+                            <div id="hashtagSuggestions" 
+                            style="display:none; position:absolute; background:rgba(219, 217, 217, 0.484); color:#000; 
+                            border-radius:8px; padding:8px; max-height:250px; overflow-y:auto; 
+                            width:auto; z-index:1000; margin-top:30px;">
+                            </div>
+                            
+                            <img id="preview" style="display:block; display:none; max-height:100px; width:auto; height:auto; object-fit:contain; margin-top:5px; border-radius:10px; align-self:flex-start;" />                            
+                            <div class="post-actions">
+                                <div class="icons">
+                                    <i class="fa-solid fa-hashtag" style="cursor:pointer;" onclick="showHashtagPicker()"></i>
+                                    <label>
+                                        <i class="fa-regular fa-image"></i>
+                                        <input type="file" name="image" id="imageInput" hidden>
+                                    </label>
+                                </div>
+                                <button type="submit" name="post" class="post-btn">Post</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Hashtag Picker Modal -->
+                <div id="hashtagPicker" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000;">
+                    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#ffffffe9; color:#000; padding:20px; border-radius:15px; width:300px; height:350px;">
+                        <input type="text" id="hashtagSearch" placeholder="Search hashtags..." style="background:#3131311c; color:#ffffff; width:96%; padding:2px; padding-left:10px; max-height:250px; border-radius:25px; border:none;" onkeyup="searchHashtagsPicker()">
+                        <div id="hashtagPickerList" style="color:#585858; font-weight:700px; margin-top:-8px;max-height:250px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+          
+                <div class="fyp">
+                    <div class="post">
+                        <div class="post-header">
+                            <img src="Images/PROFILE.png" class="post-profile">
+
+                            <div class="user-info">
+                                <span class="name"></span>
+                                <span class="username">@</span>
+                            </div>
+                        </div>
+
+                        <h5 class="caption"></h5>
+
+                        <img src="Images/PROFILE.png" class="post-image">
+
+                        <div class="post-buttons" style="display:flex; align-items:center; justify-content:space-between;">    
+                            <div style="display:flex; align-items:center; gap:5px;">
+                                <i class="fa-regular fa-heart" style="font-size:18px; cursor:pointer;"></i>
+                                <span style="font-size:14px; line-height:1; cursor:default;">Likes</span>
+                                <i class="fa-regular fa-comment" style="font-size:18px; cursor:pointer; margin-left: 15px;"></i>
+                                <span style="cursor:default;">Comments</span>
+                            </div>  
+                        </div>
+                        <!-- COMMENT LIST -->
+                        <div class="comment-list">
+                                <div class="comment-item" style="display:flex; gap:10px; margin-top:10px;">
+                                    <img src="Images/PROFILE.png" class="user-profile" style="width:30px; height:30px; border-radius:50%;">
+
+                                    <div class="comment-texttext">
+                                        <span style="font-weight:600;"></span>
+                                        <div style="font-size:14px; margin-top:-6px;">
+                                        </div>
+                                    </div>
+                                </div>
+                        </div>
+                        <!-- COMMENT SECTION (static for now, you can make it dynamic next) -->
+                        <div class="comment-add">
+                            <img src="Images/PROFILE.png" class="user-profile">
+
+                            <form action="" method="POST" class="comment-addtext" style="display:flex; width:100%;">
+                                <input type="hidden" name="post_id" value="">
+
+                                <textarea 
+                                    name="comment" 
+                                    class="comment-input" 
+                                    placeholder="Add a comment.." 
+                                    required
+                                ></textarea>
+
+                                <button type="submit" class="comment-btn">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Following posts -->
+                <div class="flg">
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANE -->
+        <div class="rpane">
+            <div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search..." style="margin-top: 5px; background:transparent; border:none; color:white; width:100%; height:30px; padding:0 12px; font-size:14px; outline:none;" onkeyup="handleSearch(event)">
+                </div>
+                <div id="searchResults" style="display:none; position:absolute; width: 87%;  color:#000000; background:rgba(255, 255, 255, 0.95); border-radius:10px; padding:10px; z-index:1000; max-height:500px; overflow-y:auto;">
+                    <!-- Search results will appear here -->
+                </div>
+            </div>
+
+            <p style="margin-top: 10px; font-size:26px; font-weight: bold;">What's happening?</p>
+            <div style="
+                margin-top: -20px;
+                padding: 1px 15px;
+                border-radius: 15px;
+                background: rgba(255, 255, 255, 0.1) ;
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            ">
+                <p style="margin-top: 7px; font-weight:bold; color:#fff;">
+                    Trending in BeanBoard
+                </p>
+
+                <div class="tophashtag" id="tophashtag" style="margin-top:10px;">
+                    <!-- Top hashtags will be loaded here -->
+                </div>
+            </div>
+                
+            <h5 style="margin-top: 20px; margin-bottom: 12px; font-weight: bold;">Suggestions</h5>
+            <div id="suggestions-container">
+                <!-- Suggestions will be loaded here -->
+            </div>
+        </div>
+
+
+    </main>
+
+    --OG--
+    <script>
+        function switchTab(index){
+            const tabs = document.querySelectorAll(".tab");
+            const fyp = document.querySelector(".fyp");
+            const flg = document.querySelector(".flg");
+            const slider = document.querySelector(".slider");
+
+            // Remove active class from all tabs
+            tabs.forEach(tab => tab.classList.remove("active"));
+            tabs[index].classList.add("active");
+
+            // Show/hide posts
+            if(index === 0){
+                fyp.style.display = "block";
+                flg.style.display = "none";
+                
+                // If returning to FYP and was viewing hashtag, reload all posts
+                if (isHashtagView) {
+                    isHashtagView = false;
+                    loadPosts();
+                }
+            } else {
+                fyp.style.display = "none";
+                flg.style.display = "block";
+            }
+
+            // Move slider
+            slider.style.left = index * 50 + "%";
+        }
+
+        // Initialize default view
+        document.addEventListener("DOMContentLoaded", function(){
+            switchTab(0);
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+            const input = document.getElementById("imageInput");
+            const preview = document.getElementById("preview");
+
+            input.addEventListener("change", function(event) {
+                const file = event.target.files[0];
+
+                if (file) {
+                    preview.src = URL.createObjectURL(file);
+                    preview.style.display = "block";
+                } else {
+                    preview.style.display = "none";
+                }
+            });
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            const elems = document.querySelectorAll('.sidenav');
+            const instances = M.Sidenav.init(elems);
+
+            function handleResize() {
+                if (window.innerWidth > 992) { // Materialize "large" breakpoint
+                    instances.forEach(instance => instance.close());
+                }
+            }
+
+            window.addEventListener('resize', handleResize);
+        });
+        document.querySelectorAll('.sidenav a').forEach(link => {
+            link.addEventListener('click', () => {
+                const instance = M.Sidenav.getInstance(document.querySelector('.sidenav'));
+                instance.close();
+            });
+        });
+    </script>
+
+    --POST TAB--
+    <script>
+        const user = JSON.parse(localStorage.getItem("user"));
+
+        if (!user) {
+            window.location.href = "index.html";
+        }
+
+        // Display user info
+        document.querySelector(".profname").textContent = user.firstname + " " + user.lastname;
+        document.querySelector(".profusername").textContent = "@" + user.username;
+
+        // Set post box placeholder with user's first name
+        const captionTextarea = document.querySelector("textarea[name='caption']");
+        if (captionTextarea) {
+            captionTextarea.placeholder = "What's on your mind, " + user.firstname + "?";
+        }
+
+        // Track hashtag view mode
+        let isHashtagView = false;
+    </script>
+    
+
+    --LOADPOST function--
+    <script>
+        async function loadPosts() {
+            const user = JSON.parse(localStorage.getItem("user"));
+            
+            if (!user) {
+                window.location.href = "index.html";
+                return;
+            }
+            
+            // Fetch current user profile to get fresh image
+            let currentUser = user;
+            if (user) {
+                const profileRes = await fetch(`http://localhost:3000/profile/${user.id}`);
+                const profileData = await profileRes.json();
+                if (profileData.success) {
+                    currentUser = profileData.user;
+                }
+            }
+
+            const [postRes, commentRes, followingPostRes] = await Promise.all([
+                fetch("http://localhost:3000/posts"),
+                fetch("http://localhost:3000/comments"),
+                fetch(`http://localhost:3000/posts/following?userId=${user.id}`)
+            ]);
+
+            const postData = await postRes.json();
+            const commentData = await commentRes.json();
+            const followingData = await followingPostRes.json();
+
+            console.log("Posts response:", postData);
+            console.log("Comments response:", commentData);
+
+            if (!postData.success || !commentData.success) {
+                console.error("Failed to load posts or comments");
+                return;
+            }
+
+            const posts = postData.posts;
+            const followingPosts = followingData.posts || [];
+            const comments = commentData.comments;
+
+            const fypContainer = document.querySelector(".fyp");
+            const flgContainer = document.querySelector(".flg");
+
+            // Function to convert hashtags to clickable links
+            function convertHashtags(text) {
+                if (!text) return "";
+                return text.replace(/#(\w+)/g, '<span style="color:#b1afaf; font-weight:bold; cursor:pointer;" onclick="showHashtagPosts(\'$1\')">#$1</span>');
+            }
+
+            // Function to generate post HTML
+            function generatePostHTML(post, postComments, currentUser) {
+                let commentsHTML = "";
+
+                postComments.forEach(c => {
+                    const imgSrc = c.user_image
+                        ? `http://localhost:3000/Images/${c.user_image}`
+                        : `http://localhost:3000/Images/PROFILE.png`;
+
+                    commentsHTML += `
+                    <div class="comment-item" style="display:flex; gap:7px; margin-top:10px;">
+                        <img src="${imgSrc}"
+                            class="user-profile"
+                            style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+
+                        <div class="comment-texttext">
+                            <span style="font-weight:600;">
+                                ${c.firstname} ${c.lastname}
+                            </span>
+                            <div style="font-size:14px; margin-top:-6px;">
+                                ${convertHashtags(c.comment)}
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                });
+
+                const postImg = post.post_image
+                    ? `http://localhost:3000/Images/${post.post_image}`
+                    : "";
+
+                const userImg = currentUser?.image
+                    ? `http://localhost:3000/Images/${currentUser.image}`
+                    : `http://localhost:3000/Images/PROFILE.png`;
+
+                return `
+                <div class="post">
+
+                    <div class="post-header">
+                        <img src="http://localhost:3000/Images/${post.user_image || 'PROFILE.png'}"
+                            class="post-profile">
+
+                        <div class="user-info">
+                            <span class="name">${post.firstname} ${post.lastname}</span>
+                            <span class="username">@${post.username}</span>
+                        </div>
+                    </div>
+
+                    <h5 class="caption">${convertHashtags(post.caption)}</h5>
+
+                    ${postImg ? `<img src="${postImg}" class="post-image">` : ""}
+                    <div class="post-buttons" style="display:flex; align-items:center; gap:20px;">
+
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <i class="fa-regular fa-heart"></i>
+                            <span>
+                                ${(post.likes && post.likes > 0) ? ` ${post.likes}` : ""} Likes
+                            </span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <i class="fa-regular fa-comment"></i>
+                            <span>
+                                ${postComments.length > 0 ? ` ${postComments.length}` : ""} Comments
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- COMMENTS -->
+                    <div class="comment-list">
+                        ${commentsHTML}
+                    </div>
+
+                    <!-- COMMENT INPUT (AVATAR OUTSIDE) -->
+                    <div style="display:flex; align-items:flex-start; gap:8px; margin-top:13px;">
+                        
+                        <img src="${userImg}" class="post-profile" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                        <!-- INPUT BOX -->
+                        <div class="comment-add"
+                            style="
+                            margin-top:-2px;
+                                background: rgba(255, 255, 255, 0.15);
+                                border-radius: 15px;
+                                padding: 8px 12px;
+                                backdrop-filter: blur(8px);
+                                -webkit-backdrop-filter: blur(8px);
+                                display: flex;
+                                width: 100%;
+                            ">
+
+                            <form onsubmit="addComment(event, ${post.id})"
+                                style="display:flex; width:100%; align-items:center; gap:10px;">
+
+                                <textarea name="comment"
+                                        class="comment-input"
+                                        placeholder="Add a comment.."
+                                        required
+                                        style="
+                                            flex:1;
+                                            border:none;
+                                            outline:none;
+                                            resize:none;
+                                            background:transparent;
+                                        "></textarea>
+
+                                <button type="submit"
+                                        class="comment-btn"
+                                        style="
+                                            background: transparent;
+                                            border: none;
+                                            border-radius: 10px;
+                                            padding: 6px 10px;
+                                            cursor: pointer;
+                                            display: flex;
+                                        ">
+                                    <i class="fa-solid fa-paper-plane" style="color:white;"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+                `;
+            }
+
+            // Render FYP posts (all posts)
+            let fypHTML = "";
+            posts.forEach(post => {
+                const postComments = comments.filter(c => c.post == post.id);
+                fypHTML += generatePostHTML(post, postComments, currentUser);
+            });
+            fypContainer.innerHTML = fypHTML;
+
+            // Render Following posts (only from users you follow)
+            let flgHTML = "";
+            if (followingPosts.length > 0) {
+                followingPosts.forEach(post => {
+                    const postComments = comments.filter(c => c.post == post.id);
+                    flgHTML += generatePostHTML(post, postComments, currentUser);
+                });
+            } else {
+                flgHTML = `<p style="text-align:center; color:gray; padding:20px;">No posts from users you follow yet.</p>`;
+            }
+            flgContainer.innerHTML = flgHTML;
+        }
+
+        loadPosts();
+
+        // Load suggestions
+        async function loadSuggestions() {
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (!user) return;
+
+            const res = await fetch(`http://localhost:3000/suggestions?userId=${user.id}`);
+            const data = await res.json();
+
+            if (!data.success || data.users.length === 0) {
+                document.getElementById("suggestions-container").innerHTML = 
+                    `<p style="color:gray; font-size:13px;">No suggestions available</p>`;
+                return;
+            }
+
+            let html = "";
+            data.users.forEach(suggestedUser => {
+                const imgSrc = suggestedUser.image 
+                    ? `http://localhost:3000/Images/${suggestedUser.image}` 
+                    : `http://localhost:3000/Images/PROFILE.png`;
+
+                html += `
+                <div class="user-suggestion-box">
+                    <img src="${imgSrc}" class="user-suggestion-profile" style="width:45px; height:45px; border-radius:50%; object-fit:cover;">
+                    
+                    <div class="user-suggestion">
+                        <span class="namesugg">${suggestedUser.firstname} ${suggestedUser.lastname}</span>
+                        <span class="usernamesugg">@${suggestedUser.username}</span>
+                    </div>
+
+                    <button type="button" class="follow-btn" onclick="followUser(${suggestedUser.id})">Follow</button>
+                </div>
+                `;
+            });
+
+            document.getElementById("suggestions-container").innerHTML = html;
+        }
+
+        loadSuggestions();
+
+        // Load top hashtags
+        async function loadTopHashtags() {
+            const res = await fetch("http://localhost:3000/hashtags/top");
+            const data = await res.json();
+
+            if (!data.success || data.hashtags.length === 0) {
+                document.getElementById("tophashtag").innerHTML = 
+                    `<p style="color:gray; font-size:13px;">No hashtags yet</p>`;
+                return;
+            }
+
+            let html = "";
+            data.hashtags.slice(0, 5).forEach(hashtag => {
+                html += `<p style="cursor:pointer; margin-top: -7px; margin-left: 9px;" onclick="showHashtagPosts('${hashtag.tag}')">
+                    <span style="color:#b1afaf;">#${hashtag.tag}</span> <span style="color:white; font-size:12px;">${hashtag.count}</span>
+                </p>`;
+            });
+
+            document.getElementById("tophashtag").innerHTML = html;
+        }
+
+        loadTopHashtags();
+
+        // Show all hashtags (refresh top hashtags for now)
+        function showAllHashtags() {
+            loadTopHashtags();
+        }
+
+        // Hashtag Picker Functions
+        async function showHashtagPicker() {
+            const picker = document.getElementById("hashtagPicker");
+            const searchInput = document.getElementById("hashtagSearch");
+            const listContainer = document.getElementById("hashtagPickerList");
+            
+            picker.style.display = "block";
+            searchInput.value = "";
+            
+            // Load all top hashtags
+            const res = await fetch("http://localhost:3000/hashtags/top");
+            const data = await res.json();
+            
+            if (data.success && data.hashtags.length > 0) {
+                let html = "";
+                data.hashtags.forEach(tag => {
+                    html += `<p style="cursor:pointer; padding:8px; border-radius:5px;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'" onclick="insertHashtag('${tag.tag}')">
+                        #${tag.tag} <span style="color:#888; font-size:12px;">(${tag.count})</span>
+                    </p>`;
+                });
+                listContainer.innerHTML = html;
+            } else {
+                listContainer.innerHTML = "<p style='color:#888;'>No hashtags available</p>";
+            }
+        }
+
+        async function searchHashtagsPicker() {
+            const query = document.getElementById("hashtagSearch").value;
+            const listContainer = document.getElementById("hashtagPickerList");
+            
+            if (query.length === 0) {
+                showHashtagPicker();
+                return;
+            }
+            
+            const res = await fetch(`http://localhost:3000/hashtags/search?q=${encodeURIComponent(query)}`);
+            const data = await res.json();
+            
+            if (data.success && data.hashtags.length > 0) {
+                let html = "";
+                data.hashtags.forEach(tag => {
+                    html += `<p style="cursor:pointer; padding:8px; border-radius:5px;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'" onclick="insertHashtag('${tag.tag}')">
+                        #${tag.tag} <span style="color:#888; font-size:12px;">(${tag.count})</span>
+                    </p>`;
+                });
+                listContainer.innerHTML = html;
+            } else {
+                listContainer.innerHTML = "<p style='color:#888;'>No hashtags found</p>";
+            }
+        }
+
+        function closeHashtagPicker() {
+            document.getElementById("hashtagPicker").style.display = "none";
+        }
+
+        function insertHashtag(tag) {
+            const captionInput = document.getElementById("captionInput");
+            const cursorPos = captionInput.selectionStart;
+            const text = captionInput.value;
+            
+            // Insert hashtag at cursor position
+            captionInput.value = text.slice(0, cursorPos) + "#" + tag + " " + text.slice(cursorPos);
+            captionInput.focus();
+            closeHashtagPicker();
+        }
+
+        // Hashtag Autocomplete in caption
+        const captionInput = document.getElementById("captionInput");
+        const hashtagSuggestions = document.getElementById("hashtagSuggestions");
+        let hashtagTimeout;
+
+        captionInput.addEventListener("input", async function() {
+            const text = this.value;
+            const cursorPos = this.selectionStart;
+            
+            // Find if there's a hashtag being typed
+            const textBeforeCursor = text.slice(0, cursorPos);
+            const hashtagMatch = textBeforeCursor.match(/#(\w*)$/);
+            
+            clearTimeout(hashtagTimeout);
+            
+            if (!hashtagMatch) {
+                hashtagSuggestions.style.display = "none";
+                return;
+            }
+            
+            const query = hashtagMatch[1];
+            
+            hashtagTimeout = setTimeout(async () => {
+                if (query.length === 0) {
+                    // Show top hashtags when just # is typed
+                    const res = await fetch("http://localhost:3000/hashtags/top");
+                    const data = await res.json();
+                    showHashtagSuggestions(data.hashtags, query);
+                } else {
+                    // Search hashtags
+                    const res = await fetch(`http://localhost:3000/hashtags/search?q=${encodeURIComponent(query)}`);
+                    const data = await res.json();
+                    showHashtagSuggestions(data.hashtags, query);
+                }
+            }, 300);
+        });
+
+        function showHashtagSuggestions(hashtags, query) {
+            const suggestionBox = document.getElementById("hashtagSuggestions");
+            
+            if (hashtags.length === 0) {
+                suggestionBox.style.display = "none";
+                return;
+            }
+            
+            let html = "";
+            hashtags.forEach(tag => {
+                html += `<p style="cursor:pointer; padding:8px; margin:0; border-bottom:1px solid #eee;" onclick="selectHashtagSuggestion('${tag.tag}', '${query}')">
+                    #${tag.tag} <span style="color:#888; font-size:11px;">(${tag.count})</span>
+                </p>`;
+            });
+            
+            suggestionBox.innerHTML = html;
+            suggestionBox.style.display = "block";
+        }
+
+        function selectHashtagSuggestion(tag, query) {
+            const captionInput = document.getElementById("captionInput");
+            const cursorPos = captionInput.selectionStart;
+            const text = captionInput.value;
+            
+            // Find the #query position and replace with #tag
+            const textBeforeCursor = text.slice(0, cursorPos);
+            const hashtagStart = textBeforeCursor.lastIndexOf("#" + query);
+            
+            if (hashtagStart !== -1) {
+                const before = text.slice(0, hashtagStart);
+                const after = text.slice(cursorPos);
+                captionInput.value = before + "#" + tag + " " + after;
+                captionInput.focus();
+            }
+            
+            document.getElementById("hashtagSuggestions").style.display = "none";
+        }
+
+        // Hide suggestions when clicking outside
+        captionInput.addEventListener("blur", function() {
+            setTimeout(() => {
+                document.getElementById("hashtagSuggestions").style.display = "none";
+            }, 200);
+        });
+
+        // Show posts by hashtag
+        async function showHashtagPosts(tag) {
+            const res = await fetch(`http://localhost:3000/hashtags/${tag}/posts`);
+            const data = await res.json();
+
+            if (!data.success || data.posts.length === 0) {
+                alert("No posts found with #" + tag);
+                return;
+            }
+
+            // Switch to FYP tab and show only hashtag posts
+            switchTab(0);
+            isHashtagView = true;
+            
+            const container = document.querySelector(".fyp");
+            const user = JSON.parse(localStorage.getItem("user"));
+            
+            // Get comments for these posts
+            const commentRes = await fetch("http://localhost:3000/comments");
+            const commentData = await commentRes.json();
+            const comments = commentData.comments || [];
+
+            // Get current user profile
+            let currentUser = user;
+            if (user) {
+                const profileRes = await fetch(`http://localhost:3000/profile/${user.id}`);
+                const profileData = await profileRes.json();
+                if (profileData.success) {
+                    currentUser = profileData.user;
+                }
+            }
+
+            // Function to convert hashtags to clickable links
+            function convertHashtags(text) {
+                if (!text) return "";
+                return text.replace(/#(\w+)/g, '<span style="color:#b1afaf; font-weight:bold; cursor:pointer;" onclick="showHashtagPosts(\'$1\')">#$1</span>');
+            }
+
+            let html = "";
+            data.posts.forEach(post => {
+                const postComments = comments.filter(c => c.post == post.id);
+                
+                let commentsHTML = "";
+                postComments.forEach(c => {
+                    const imgSrc = c.user_image
+                        ? `http://localhost:3000/Images/${c.user_image}`
+                        : `http://localhost:3000/Images/PROFILE.png`;
+
+                    commentsHTML += `
+                    <div class="comment-item" style="display:flex; gap:7px; margin-top:10px;">
+                        <img src="${imgSrc}" class="user-profile" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                        <div class="comment-texttext">
+                            <span style="font-weight:600;">${c.firstname} ${c.lastname}</span>
+                            <div style="font-size:14px; margin-top:-6px;">${convertHashtags(c.comment)}</div>
+                        </div>
+                    </div>`;
+                });
+
+                const postImg = post.post_image ? `http://localhost:3000/Images/${post.post_image}` : "";
+                const userImg = currentUser?.image ? `http://localhost:3000/Images/${currentUser.image}` : `http://localhost:3000/Images/PROFILE.png`;
+
+                html += `
+                <div class="post">
+                    <div class="post-header">
+                        <img src="http://localhost:3000/Images/${post.user_image || 'PROFILE.png'}" class="post-profile">
+                        <div class="user-info">
+                            <span class="name">${post.firstname} ${post.lastname}</span>
+                            <span class="username">@${post.username}</span>
+                        </div>
+                    </div>
+                    <h5 class="caption">${convertHashtags(post.caption)}</h5>
+                    ${postImg ? `<img src="${postImg}" class="post-image">` : ""}
+                    <div class="post-buttons" style="display:flex; align-items:center; gap:20px;">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <i class="fa-regular fa-heart"></i>
+                            <span>${(post.likes && post.likes > 0) ? ` ${post.likes}` : ""} Likes</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <i class="fa-regular fa-comment"></i>
+                            <span>${postComments.length > 0 ? ` ${postComments.length}` : ""} Comments</span>
+                        </div>
+                    </div>
+                    <div class="comment-list">${commentsHTML}</div>
+                    <div style="display:flex; align-items:flex-start; gap:8px; margin-top:13px;">
+                        <img src="${userImg}" class="post-profile" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                        <div class="comment-add" style="margin-top:-2px; background: rgba(255,255,255,0.15); border-radius: 15px; padding: 8px 12px; backdrop-filter: blur(8px); display: flex; width: 100%;">
+                            <form onsubmit="addComment(event, ${post.id})" style="display:flex; width:100%; align-items:center; gap:10px;">
+                                <textarea name="comment" class="comment-input" placeholder="Add a comment.." required style="flex:1; border:none; outline:none; resize:none; background:transparent;"></textarea>
+                                <button type="submit" class="comment-btn" style="background: transparent; border: none; border-radius: 10px; padding: 6px 10px; cursor: pointer; display: flex;">
+                                    <i class="fa-solid fa-paper-plane" style="color:white;"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        async function followUser(followingId) {
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (!user) return;
+
+            const res = await fetch("http://localhost:3000/follow", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ follower_id: user.id, following_id: followingId })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                loadSuggestions(); // Refresh suggestions
+                loadProfile(); // Update follower count
+                
+                // If viewing a profile, refresh it to update button state
+                const currentViewingId = window.currentViewingProfileId;
+                if (currentViewingId && currentViewingId === followingId) {
+                    viewProfile(followingId);
+                }
+            }
+        }
+
+        // 🔍 SEARCH FUNCTIONALITY
+        let searchTimeout;
+        async function handleSearch(event) {
+            const query = event.target.value.trim();
+            
+            clearTimeout(searchTimeout);
+            
+            if (query.length === 0) {
+                document.getElementById("searchResults").style.display = "none";
+                return;
+            }
+
+            searchTimeout = setTimeout(async () => {
+                const res = await fetch(`http://localhost:3000/search?q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                
+                if (data.success && (data.hashtags.length > 0 || data.users.length > 0)) {
+                    displaySearchResults(data.hashtags, data.users);
+                } else {
+                    document.getElementById("searchResults").innerHTML = '<p style="color:#888; padding:10px;">No results found</p>';
+                    document.getElementById("searchResults").style.display = "block";
+                }
+            }, 300);
+        }
+
+        function displaySearchResults(hashtags, users) {
+            const resultsDiv = document.getElementById("searchResults");
+            let html = "";
+
+            // Hashtag results
+            if (hashtags.length > 0) {
+                html += '<p style="color:#D2A679; font-weight:600; margin:5px 0;">Hashtags</p>';
+                hashtags.forEach(tag => {
+                    html += `<p style="color:#888; cursor:pointer; padding:8px; border-radius:5px;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'" onclick="showHashtagPosts('${tag.tag}'); document.getElementById('searchResults').style.display='none';">
+                        #${tag.tag} <span style="color:#000; font-size:12px;">(${tag.count})</span>
+                    </p>`;
+                });
+            }
+
+            // User results
+            if (users.length > 0) {
+                html += '<p style="color:#D2A679; font-weight:600; margin:10px 0 5px 0;">Accounts</p>';
+                users.forEach(user => {
+                    const userImg = user.image ? `http://localhost:3000/Images/${user.image}` : `http://localhost:3000/Images/PROFILE.png`;
+                    html += `<div style="display:flex; align-items:center; gap:10px; padding:8px; cursor:pointer; border-radius:5px;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'" onclick="viewProfile(${user.id}); document.getElementById('searchResults').style.display='none';">
+                        <img src="${userImg}" style="width:35px; height:35px; border-radius:50%; object-fit:cover;">
+                        <div>
+                            <div style="font-weight:600;">${user.firstname} ${user.lastname}</div>
+                            <div style="color:#888; font-size:12px;">@${user.username}</div>
+                        </div>
+                    </div>`;
+                });
+            }
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.style.display = "block";
+        }
+
+        // Close search results when clicking outside
+        document.addEventListener("click", function(e) {
+            const searchBox = document.querySelector(".search-box");
+            const searchResults = document.getElementById("searchResults");
+            if (searchBox && !searchBox.contains(e.target) && searchResults) {
+                searchResults.style.display = "none";
+            }
+        });
+
+// View user profile - show their posts
+async function viewProfile(userId) {
+    window.currentViewingProfileId = userId; // Track which profile is being viewed
+    
+    const currentUser = JSON.parse(localStorage.getItem("user"));
+    
+    const userRes = await fetch(`http://localhost:3000/profile/${userId}`);
+    const userData = await userRes.json();
+
+    if (!userData.success) {
+        alert("Could not load user profile");
+        return;
+    }
+
+    const u = userData.user;
+
+    // Check if current user is already following this profile
+    let isFollowing = false;
+    if (currentUser && currentUser.id !== u.id) {
+        const followRes = await fetch(`http://localhost:3000/follow?followerId=${currentUser.id}&followingId=${u.id}`);
+        const followData = await followRes.json();
+        isFollowing = followData.isFollowing;
+    }
+
+    const res = await fetch(`http://localhost:3000/posts/user/${userId}`);
+    const data = await res.json();
+
+    if (!data.success) {
+        alert("Could not load posts");
+        return;
+    }
+
+    switchTab(0);
+
+    const container = document.querySelector(".fyp");
+
+    const commentRes = await fetch("http://localhost:3000/comments");
+    const commentData = await commentRes.json();
+    const comments = commentData.comments || [];
+
+    let html = "";
+
+    // =========================
+    // HASHTAG CONVERTER
+    // =========================
+    function convertHashtags(text) {
+        if (!text) return "";
+        return text.replace(/#(\w+)/g,
+            `<span style="color:#b1afaf; font-weight:bold; cursor:pointer;">#$1</span>`
+        );
+    }
+
+    // =========================
+    // PROFILE HEADER
+    // =========================
+    const img = u.image
+        ? `http://localhost:3000/Images/${u.image}`
+        : `http://localhost:3000/Images/PROFILE.png`;
+
+    let buttonHtml = "";
+    if (currentUser && currentUser.id !== u.id) {
+        const btnText = isFollowing ? "Following" : "Follow";
+        const btnStyle = isFollowing 
+            ? "padding:6px 12px; border:none; border-radius:20px; cursor:pointer; background:#fff; color:#D2A679; font-weight:600;"
+            : "padding:6px 12px; border:none; border-radius:20px; cursor:pointer; background:#fff; color:#D2A679; font-weight:600;";
+        buttonHtml = `<button onclick="followUser(${u.id})" style="${btnStyle}">${btnText}</button>`;
+    }
+
+    html += `
+    <div style="
+        margin-top: 20px;
+        padding: 10px 15px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(10px);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    ">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${img}" style="width:45px;height:45px;border-radius:50%;object-fit:cover;">
+            <p style="margin:0; color:#fff; font-weight:bold;">
+                ${u.firstname} ${u.lastname}
+            </p>
+        </div>
+
+        ${buttonHtml}
+    </div>
+    `;
+
+    // =========================
+    // POSTS
+    // =========================
+    if (data.posts.length === 0) {
+        html += '<p style="color:gray; text-align:center; padding:20px;">No posts yet</p>';
+    } else {
+        data.posts.forEach(post => {
+
+            const postComments = comments.filter(c => c.post == post.id);
+            let commentsHTML = "";
+
+            postComments.forEach(c => {
+
+                const commentImg = c.user_image
+                    ? `http://localhost:3000/Images/${c.user_image}`
+                    : `http://localhost:3000/Images/PROFILE.png`;
+
+                commentsHTML += `
+                <div class="comment-item" style="display:flex; gap:8px; margin-top:10px; align-items:flex-start;">
+
+                    <img src="${commentImg}" 
+                        style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+
+                    <div class="comment-texttext">
+                        <span style="font-weight:600;">
+                            ${c.firstname} ${c.lastname}
+                        </span>
+
+                        <div style="font-size:14px; margin-top:-6px;">
+                            ${convertHashtags(c.comment)}
+                        </div>
+                    </div>
+
+                </div>
+                `;
+            });
+
+            const postImg = post.post_image
+                ? `http://localhost:3000/Images/${post.post_image}`
+                : "";
+
+            html += `
+            <div class="post">
+
+                <div class="post-header">
+                    <img src="http://localhost:3000/Images/${post.user_image || 'PROFILE.png'}" class="post-profile">
+
+                    <div class="user-info">
+                        <span class="name">${post.firstname} ${post.lastname}</span>
+                        <span class="username">@${post.username}</span>
+                    </div>
+                </div>
+
+                <h5 class="caption">
+                    ${convertHashtags(post.caption)}
+                </h5>
+
+                ${postImg ? `<img src="${postImg}" class="post-image">` : ""}
+
+                <div class="post-buttons" style="display:flex; align-items:center; gap:20px;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <i class="fa-regular fa-heart"></i>
+                        <span>${(post.likes && post.likes > 0) ? ` ${post.likes}` : ""} Likes</span>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <i class="fa-regular fa-comment"></i>
+                        <span>${postComments.length} Comments</span>
+                    </div>
+                </div>
+
+                <div class="comment-list">
+                    ${commentsHTML}
+                </div>
+
+            </div>`;
+        });
+    }
+
+    container.innerHTML = html;
+}
+    </script>
+
+    --ADDCOMMENT function--
+    <script>
+        async function addComment(e, postId) {
+            e.preventDefault();
+
+            const user = JSON.parse(localStorage.getItem("user"));
+            const form = e.target;
+            const commentText = form.comment.value;
+
+            const res = await fetch("http://localhost:3000/add-comment", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    post: postId,
+                    commentor: user.id,
+                    comment: commentText
+                })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                form.reset();
+                loadPosts(); // refresh comments instantly
+            }
+        }
+    </script>
+
+    --POST function--
+    <script>
+        document.getElementById("postForm").addEventListener("submit", async function(e){
+            e.preventDefault();
+
+            const user = JSON.parse(localStorage.getItem("user"));
+            const captionInput = document.querySelector("textarea[name='caption']");
+            const imageInput = document.getElementById("imageInput");
+            const preview = document.getElementById("preview");
+
+            const formData = new FormData();
+            formData.append("poster", user.id);
+            formData.append("caption", captionInput.value);
+
+            if (imageInput.files[0]) {
+                formData.append("image", imageInput.files[0]);
+            }
+
+            const res = await fetch("http://localhost:3000/create-post", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                // ✅ CLEAR INPUTS
+                captionInput.value = "";
+                imageInput.value = "";
+                preview.src = "";
+                preview.style.display = "none";
+
+                // ✅ REFRESH POSTS
+                loadPosts();
+            }
+        });
+    </script>
+
+
+
+    --SIDENAVPROFILE function--
+    <script>
+        async function loadProfile() {
+            const user = JSON.parse(localStorage.getItem("user"));
+
+            if (!user) {
+                console.log("No user logged in");
+                return;
+            }
+
+            const res = await fetch(`http://localhost:3000/profile/${user.id}`);
+            const data = await res.json();
+
+            if (!data.success) return;
+
+            // name
+            document.querySelector(".profname").textContent =
+                data.user.firstname + " " + data.user.lastname;
+
+            // username
+            document.querySelector(".profusername").textContent =
+                "@" + data.user.username;
+
+            // sidebar image
+            document.querySelector(".avatar").src =
+                "Images/" + data.user.image;
+
+            // ✅ NEW: post box avatar
+            document.getElementById("postAvatar").src =
+                "Images/" + data.user.image;
+
+            // stats
+            document.querySelectorAll(".stat-number")[0].textContent = data.posts;
+            document.querySelectorAll(".stat-number")[1].textContent = data.followers;
+            document.querySelectorAll(".stat-number")[2].textContent = data.following;
+        }
+
+        loadProfile();
+    </script>
+    
+    
+    
+    --HASHTAG function--
+    <script>
+        const picker = document.getElementById("hashtagPicker");
+
+        picker.addEventListener("click", function(e) {
+            // if user clicks the background (not the inner box)
+            if (e.target === picker) {
+                closeHashtagPicker();
+            }
+        });
+    </script>
+    <script>
+        function closeHashtagPicker() {
+            document.getElementById("hashtagPicker").style.display = "none";
+        }
+    </script>
+
+
+
+    --log out function--
+    <script>
+        function logout() {
+            localStorage.removeItem("user");
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>
