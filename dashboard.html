@@ -985,6 +985,12 @@
             if (data.success) {
                 loadSuggestions(); // Refresh suggestions
                 loadProfile(); // Update follower count
+                
+                // If viewing a profile, refresh it to update button state
+                const currentViewingId = window.currentViewingProfileId;
+                if (currentViewingId && currentViewingId === followingId) {
+                    viewProfile(followingId);
+                }
             }
         }
 
@@ -1057,7 +1063,10 @@
 
 // View user profile - show their posts
 async function viewProfile(userId) {
-
+    window.currentViewingProfileId = userId; // Track which profile is being viewed
+    
+    const currentUser = JSON.parse(localStorage.getItem("user"));
+    
     const userRes = await fetch(`http://localhost:3000/profile/${userId}`);
     const userData = await userRes.json();
 
@@ -1067,6 +1076,14 @@ async function viewProfile(userId) {
     }
 
     const u = userData.user;
+
+    // Check if current user is already following this profile
+    let isFollowing = false;
+    if (currentUser && currentUser.id !== u.id) {
+        const followRes = await fetch(`http://localhost:3000/follow?followerId=${currentUser.id}&followingId=${u.id}`);
+        const followData = await followRes.json();
+        isFollowing = followData.isFollowing;
+    }
 
     const res = await fetch(`http://localhost:3000/posts/user/${userId}`);
     const data = await res.json();
@@ -1103,6 +1120,15 @@ async function viewProfile(userId) {
         ? `http://localhost:3000/Images/${u.image}`
         : `http://localhost:3000/Images/PROFILE.png`;
 
+    let buttonHtml = "";
+    if (currentUser && currentUser.id !== u.id) {
+        const btnText = isFollowing ? "Following" : "Follow";
+        const btnStyle = isFollowing 
+            ? "padding:6px 12px; border:none; border-radius:20px; cursor:pointer; background:#fff; color:#D2A679; font-weight:600;"
+            : "padding:6px 12px; border:none; border-radius:20px; cursor:pointer; background:#fff; color:#D2A679; font-weight:600;";
+        buttonHtml = `<button onclick="followUser(${u.id})" style="${btnStyle}">${btnText}</button>`;
+    }
+
     html += `
     <div style="
         margin-top: 20px;
@@ -1121,10 +1147,7 @@ async function viewProfile(userId) {
             </p>
         </div>
 
-        <button onclick="followUser(${u.id})"
-            style="padding:6px 12px; border:none; border-radius:10px; cursor:pointer; background:#D2A679; color:#000; font-weight:600;">
-            Follow
-        </button>
+        ${buttonHtml}
     </div>
     `;
 
